@@ -1,17 +1,34 @@
 #!/bin/bash
-# Simple startup script for Azure VM or VM Scale Set
-# This installs Docker, pulls your image, and runs your container.
 
-# Update system and install Docker
-sudo apt-get update -y
-sudo apt-get install -y docker.io
+# Update package list
+sudo apt-get update
 
-# Start and enable Docker
+# Install Docker dependencies
+sudo apt-get install -y \
+    apt-transport-https \
+    ca-certificates \
+    curl \
+    gnupg \
+    lsb-release
+
+# Add Docker's official GPG key
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+
+# Set up Docker repository
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu \
+  $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# Install Docker Engine
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io
+
+# Start Docker service
 sudo systemctl start docker
 sudo systemctl enable docker
 
 # Pull your Docker image from Docker Hub
 sudo docker pull cassandracrawford/uber-app
 
-# Run the container, exposing port 5000
-sudo docker run -d -p 5000:5000 cassandracrawford/uber-app
+# Run the container on port 5000
+sudo docker run -d --restart unless-stopped -p 5000:5000 cassandracrawford/uber-app
